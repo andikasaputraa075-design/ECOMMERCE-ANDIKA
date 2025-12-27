@@ -91,7 +91,7 @@
                             </a>
                         </li>
                         <li>
-                            {{-- <a class="dropdown-item" href="{{ route('orders.index') }}"> --}}
+                            <a class="dropdown-item" href="{{ route('orders.index') }}">
                                 <i class="bi bi-bag me-2"></i> Pesanan Saya
                             </a>
                         </li>

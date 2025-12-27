@@ -58,6 +58,7 @@ Route::middleware(['auth', 'admin'])
 
     Route::resource('categories', CategoryController::class)->except(['show']);
     Route::resource('products', ProductController::class);
+    Route::resource('orders', OrderController::class);
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])
     ->name('dashboard');
 });
