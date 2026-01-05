@@ -8,18 +8,16 @@ use App\Services\MidtransService;
 
 class OrderController extends Controller
 {
-      public function index()
+    public function index()
     {
-        // PENTING: Jangan gunakan Order::all() !
-        // Kita hanya mengambil order milik user yg sedang login menggunakan relasi hasMany.
-        // auth()->user()->orders() akan otomatis memfilter: WHERE user_id = current_user_id
         $orders = auth()->user()->orders()
-            ->with(['items.product']) // Eager Load nested: Order -> OrderItems -> Product
-            ->latest() // Urutkan dari pesanan terbaru
+            ->with(['items.product'])
+            ->latest()
             ->paginate(10);
 
         return view('orders.index', compact('orders'));
     }
+
     public function show(Order $order, MidtransService $midtrans)
     {
         if ($order->user_id !== auth()->id()) {
@@ -32,5 +30,29 @@ class OrderController extends Controller
             $snapToken = $midtrans->createSnapToken($order);
         }
         return view('orders.show', compact('order', 'snapToken'));
+    }
+
+    /**
+     * Halaman konfirmasi pembayaran sukses.
+     */
+    public function success(Order $order)
+    {
+        if ($order->user_id !== auth()->id()) {
+            abort(403, 'Anda tidak memiliki akses ke pesanan ini.');
+        }
+
+        return view('orders.success', compact('order'));
+    }
+
+    /**
+     * Halaman konfirmasi pembayaran pending.
+     */
+    public function pending(Order $order)
+    {
+        if ($order->user_id !== auth()->id()) {
+            abort(403, 'Anda tidak memiliki akses ke pesanan ini.');
+        }
+
+        return view('orders.pending', compact('order'));
     }
 }

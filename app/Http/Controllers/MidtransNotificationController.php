@@ -1,6 +1,8 @@
 <?php
+
 namespace App\Http\Controllers;
 
+use App\Events\OrderPaidEvent;
 use App\Models\Order;
 use App\Models\Payment;
 use Illuminate\Http\Request;
@@ -12,17 +14,12 @@ class MidtransNotificationController extends Controller
      * Handle incoming webhook notification from Midtrans.
      * URL: POST /midtrans/notification
      */
-    /**
-     * Handle incoming webhook notification from Midtrans.
-     * URL: POST /midtrans/notification
-     * Access: Public (Midtrans Server)
-     */
     public function handle(Request $request)
     {
         // 1. Ambil data notifikasi
         $payload = $request->all();
 
-        // Log untuk debugging (Cev storage/logs/laravel.log jika ada masalah)
+        // Log untuk debugging
         Log::info('Midtrans Notification Received', $payload);
 
         // 2. Extract Data Penting
@@ -44,10 +41,6 @@ class MidtransNotificationController extends Controller
         // ============================================================
         // 4. VALIDASI SIGNATURE KEY (KRITIS!)
         // ============================================================
-        // Ini adalah lapisan keamanan utama. Kita harus men-generate ulang
-        // signature di sisi kita dan membandingkannya dengan kiriman Midtrans.
-        // Rumus: SHA512(order_id + status_code + gross_amount + ServerKey)
-        // ============================================================
         $serverKey = config('midtrans.server_key');
 
         // Buat string hash
@@ -57,7 +50,6 @@ class MidtransNotificationController extends Controller
         );
 
         if ($signatureKey !== $expectedSignature) {
-            // Jika beda, berarti request PALSU (potensi serangan hacker)
             Log::warning('Midtrans Notification: Invalid signature', [
                 'order_id' => $orderId,
                 'received' => $signatureKey,
@@ -77,17 +69,12 @@ class MidtransNotificationController extends Controller
         // ============================================================
         // 6. IDEMPOTENCY CHECK & CONCURRENCY
         // ============================================================
-        // Midtrans bisa mengirim notifikasi yang sama berkali-kali (retry mechanism).
-        // Kita harus pastikan logika kita aman jika dipanggil double.
-        // Jika order sudah berstatus final (processing/shipped/delivered), stop.
-        // ============================================================
         if (in_array($order->status, ['processing', 'shipped', 'delivered', 'cancelled'])) {
             Log::info("Midtrans Notification: Order already processed", ['order_id' => $orderId]);
             return response()->json(['message' => 'Order already processed'], 200);
         }
 
         // 7. Update Data Tambahan di Payment Record
-        // Simpan transaction_id dari Midtrans untuk referensi refund nanti
         $payment = $order->payment;
         if ($payment) {
             $payment->update([
@@ -100,13 +87,10 @@ class MidtransNotificationController extends Controller
         // ============================================================
         // 8. MAPPING STATUS TRANSAKSI
         // ============================================================
-        // Logika utama penentuan nasib order ada di sini.
-        // ============================================================
         switch ($transactionStatus) {
             case 'capture':
                 // Khusus Kartu Kredit (Authorize & Capture)
                 if ($fraudStatus === 'challenge') {
-                    // Transaksi dicurigai fraud oleh FDS Midtrans -> Review
                     $this->handlePending($order, $payment, 'Menunggu review fraud');
                 } else {
                     $this->handleSuccess($order, $payment);
@@ -114,44 +98,33 @@ class MidtransNotificationController extends Controller
                 break;
 
             case 'settlement':
-                // Pembayaran sukses (Bank Transfer, E-Wallet, dll)
                 $this->handleSuccess($order, $payment);
                 break;
 
             case 'pending':
-                // User belum bayar / Menunggu pembayaran
                 $this->handlePending($order, $payment, 'Menunggu pembayaran');
                 break;
 
             case 'deny':
-                // Pembayaran ditolak oleh bank/provider
                 $this->handleFailed($order, $payment, 'Pembayaran ditolak');
                 break;
 
             case 'expire':
-                // Token expired (tidak dibayar tepat waktu)
-                $this->handleFailed($order, $payment, 'Pembayaran kadaluarsa');
-                break;
-
             case 'cancel':
-                // Dibatalkan user/admin
-                $this->handleFailed($order, $payment, 'Pembayaran dibatalkan');
+                if ($order->status !== 'cancelled') {
+                    // Restock Logic
+                    foreach ($order->items as $item) {
+                        $item->product->increment('stock', $item->quantity);
+                    }
+                    $order->update(['payment_status' => 'failed', 'status' => 'cancelled']);
+                }
                 break;
 
             case 'refund':
             case 'partial_refund':
                 $this->handleRefund($order, $payment);
                 break;
-                case 'expire':
-                case 'cancel':
-                    if ($order->status !== 'cancelled') {
-                        // Restock Logic
-                        foreach ($order->items as $item) {
-                            $item->product->increment('stock', $item->quantity);
-                        }
-                        $order->update(['payment_status' => 'failed', 'status' => 'cancelled']);
-                    }
-                    break;
+
             default:
                 Log::info("Midtrans Notification: Unknown status", [
                     'order_id' => $orderId,
@@ -159,9 +132,6 @@ class MidtransNotificationController extends Controller
                 ]);
         }
 
-        // 9. Return 200 OK
-        // Wajib return 200 agar Midtrans tahu notifikasi berhasil diterima.
-        // Jika tidak, Midtrans akan terus mengirim ulang notifikasi.
         return response()->json(['message' => 'Notification processed'], 200);
     }
 
@@ -172,12 +142,10 @@ class MidtransNotificationController extends Controller
     {
         Log::info("Payment SUCCESS for Order: {$order->order_number}");
 
-        // Update Order
         $order->update([
-            'status' => 'processing', // Siap diproses/dikirim
+            'status' => 'processing',
         ]);
 
-        // Update Payment
         if ($payment) {
             $payment->update([
                 'status'  => 'success',
@@ -185,8 +153,8 @@ class MidtransNotificationController extends Controller
             ]);
         }
 
-        // TODO: Kirim email konfirmasi pembayaran
-        // event(new PaymentSuccessful($order));
+        // Fire event untuk send email
+        event(new OrderPaidEvent($order));
     }
 
     /**
@@ -196,8 +164,6 @@ class MidtransNotificationController extends Controller
     {
         Log::info("Payment PENDING for Order: {$order->order_number}", ['message' => $message]);
 
-        // Order tetap pending
-        // Payment tetap pending
         if ($payment) {
             $payment->update(['status' => 'pending']);
         }
@@ -210,12 +176,10 @@ class MidtransNotificationController extends Controller
     {
         Log::info("Payment FAILED for Order: {$order->order_number}", ['reason' => $reason]);
 
-        // Update Order
         $order->update([
             'status' => 'cancelled',
         ]);
 
-        // Update Payment
         if ($payment) {
             $payment->update(['status' => 'failed']);
         }
@@ -226,8 +190,6 @@ class MidtransNotificationController extends Controller
         foreach ($order->items as $item) {
             $item->product?->increment('stock', $item->quantity);
         }
-
-        // TODO: Kirim email notifikasi pembayaran gagal
     }
 
     /**
@@ -240,7 +202,6 @@ class MidtransNotificationController extends Controller
         if ($payment) {
             $payment->update(['status' => 'refunded']);
         }
-
-        // TODO: Logic tambahan untuk refund
     }
 }
+

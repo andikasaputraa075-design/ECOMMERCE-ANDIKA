@@ -10,6 +10,22 @@ use Illuminate\Support\Str;
 
 class OrderService
 {
+    /**
+     * Generate unique order number.
+     * Format: ORD-{userId}-{microtime}-{random(3)}
+     * Menggunakan userId dan microtime untuk menghindari duplikasi.
+     */
+    protected function generateOrderNumber(int $userId): string
+    {
+        do {
+            // Microtime memberikan presisi hingga microsecond
+            $microtime = str_replace('.', '', microtime(true));
+            $orderNumber = 'ORD-' . $userId . '-' . $microtime . '-' . strtoupper(Str::random(3));
+        } while (Order::where('order_number', $orderNumber)->exists());
+
+        return $orderNumber;
+    }
+
     public function createOrder(User $user, array $shippingData): Order
     {
         $cart = $user->cart;
@@ -30,7 +46,7 @@ class OrderService
 
             $order = Order::create([
                 'user_id' => $user->id,
-                'order_number' => 'ORD-' . strtoupper(Str::random(10)),
+                'order_number' => $this->generateOrderNumber($user->id),
                 'status' => 'pending',
                 'payment_status' => 'unpaid',
                 'shipping_name' => $shippingData['name'],
@@ -42,10 +58,8 @@ class OrderService
             foreach ($cart->items as $item) {
                 $order->items()->create([
                     'product_id' => $item->product_id,
-
                     'product_name' => $item->product->name,
                     'price' => $item->product->price,
-
                     'quantity' => $item->quantity,
                     'subtotal' => $item->product->price * $item->quantity,
                 ]);
@@ -55,8 +69,8 @@ class OrderService
 
             $cart->items()->delete();
 
-
             return $order;
         });
     }
 }
+

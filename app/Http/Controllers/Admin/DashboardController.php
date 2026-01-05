@@ -1,65 +1,54 @@
 <?php
-
-namespace App\Http\Controllers\Admin;
+    namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function dashboard()
+    public function index()
     {
-          return view('admin.dashboard');
-    }
+        $stats = [
+            'total_revenue'      => Order::whereIn('status', ['processing', 'completed'])
+                                    ->sum('total_amount'),
+            'total_orders'       => Order::count(),
+            'pending_orders'     => Order::where('status', 'pending')
+                                     ->where('payment_status', 'paid')
+                                     ->count(),
+            'total_products'     => Product::count(),
+            'total_customers'    => User::where('role', 'customer')->count(),
+            'low_stock'          => Product::where('stock', '<=', 5)->count(),
+        ];
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+        $recentOrders = Order::with('user')
+            ->latest()
+            ->take(5)
+            ->get();
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        $topProducts = Product::withCount(['orderItems as sold' => function ($q) {
+                $q->select(DB::raw('SUM(quantity)'))
+                  ->whereHas('order', function($query) {
+                      $query->where('payment_status', 'paid');
+                  });
+            }])
+            ->having('sold', '>', 0)
+            ->orderByDesc('sold')
+            ->take(5)
+            ->get();
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
+        $revenueChart = Order::select([
+                DB::raw('DATE(created_at) as date'),
+                DB::raw('SUM(total_amount) as total')
+            ])
+            ->where('payment_status', 'paid')
+            ->where('created_at', '>=', now()->subDays(7))
+            ->groupBy('date')
+            ->orderBy('date', 'asc')
+            ->get();
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return view('admin.dashboard', compact('stats', 'recentOrders', 'topProducts', 'revenueChart'));
     }
 }

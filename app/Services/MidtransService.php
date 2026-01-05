@@ -4,6 +4,7 @@
 namespace App\Services;
 
 use App\Models\Order;
+use Illuminate\Support\Str;
 use Midtrans\Config;
 use Midtrans\Snap;
 use Midtrans\Transaction;
@@ -37,6 +38,45 @@ class MidtransService
             throw new Exception('Order tidak memiliki item.');
         }
 
+        // Retry logic untuk handle "order_id has already been taken"
+        $maxRetries = 3;
+        $attempt = 0;
+
+        while ($attempt < $maxRetries) {
+            try {
+                return $this->createSnapTokenAttempt($order);
+            } catch (Exception $e) {
+                $attempt++;
+                // Jika error bukan "order_id has already been taken", langsung throw
+                if (!str_contains($e->getMessage(), 'order_id has already been taken')) {
+                    throw $e;
+                }
+
+                // Jika masih attempt yang terakhir dan tetap gagal, throw error
+                if ($attempt >= $maxRetries) {
+                    throw new Exception('Gagal membuat transaksi pembayaran setelah ' . $maxRetries . ' percobaan. Silakan coba lagi.');
+                }
+
+                // Log dan generate order number baru
+                logger()->warning('Midtrans: Order ID duplicate, regenerating...', [
+                    'order_id' => $order->order_number,
+                    'attempt' => $attempt,
+                ]);
+
+                // Generate order number baru
+                $newOrderNumber = 'ORD-' . $order->user_id . '-' . str_replace('.', '', microtime(true)) . '-' . strtoupper(Str::random(3));
+                $order->update(['order_number' => $newOrderNumber]);
+            }
+        }
+
+        throw new Exception('Gagal membuat transaksi pembayaran.');
+    }
+
+    /**
+     * Internal method untuk attempt membuat Snap Token.
+     */
+    private function createSnapTokenAttempt(Order $order): string
+    {
         // ==================== PARAMETER MIDTRANS SNAP ====================
         // Dokumentasi: https://docs.midtrans.com/en/snap/integration-guide?id=request-body-json-object
 
