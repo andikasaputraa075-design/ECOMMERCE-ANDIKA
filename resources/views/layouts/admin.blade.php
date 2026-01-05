@@ -28,7 +28,7 @@
 {{-- @include('layouts.partials.message') --}}
 @yield('content')
         <div class="py-6 px-6 text-center">
-          <p class="mb-0 fs-4"><i>Copyright</i> Bara market</p>
+          <p class="mb-0 fs-4"><i>&copy;Copyright By </i> Toko Andika</p>
         </div>
       </div>
     </div>
