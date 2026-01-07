@@ -1,97 +1,188 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow-sm">
-               <div class="card-header bg-primary text-white text-center">
-                <h4 class="mb-0">Login ke Akun Anda</h4>
-            </div>
-                <div class="card-body p-4">
-                    <form method="POST" action="{{ route('login') }}">
-                        @csrf
-                       <div class="mb-3">
-              <label for="email" class="form-label">Email</label>
-
-              <input id="email" type="email" class="form-control @error('email')
-              is-invalid @enderror"  name="email" value="{{ old('email') }}" required
-              autocomplete="email" autofocus placeholder="nama@email.com">@error('email')
-              <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-              </span>
-              @enderror
-            </div>
-                <div class="row mb-3">
-                        <label for="password" class="form-label">Password</label>
-                        <input
-                        id="password"
-                        type="password"
-                        class="form-control @error('password') is-invalid @enderror"
-                        name="password"
-                        required
-                        autocomplete="current-password"
-                        placeholder="••••••••"
-                        />
-              @error('password')
-              <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-              </span>
-              @enderror
-                        </div>
-
-                        <div class="row mb-0">
-                            <div class="col-md-6 offset">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-
-                                    <label class="form-check-label" for="remember">
-                                        {{ __('Ingatsaya') }}
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                      <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-primary btn-lg">
-                            Login
-                        </button>
-                        </div>
-
-                        <hr class="my-4" />
-                        <div class="d-grid gap-2">
-                        <a href="{{ route('auth.google') }}" class="btn btn-outline-danger btn-lg">
-                            <svg class="me-2" width="20" height="20" viewBox="0 0 24 24">
-                            <path
-                                fill="#4285F4"
-                                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                            />
-                            <path
-                                fill="#34A853"
-                                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                            />
-                            <path
-                                fill="#FBBC05"
-                                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                            />
-                            <path
-                                fill="#EA4335"
-                                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                            />
-                            </svg>
-
-                            Login dengan Google
-                        </a>
-                        </div>
-                        <p class="mt-4 text-center mb-0">
-                        Belum punya akun?
-                        <a href="{{ route('register') }}" class="text-decoration-none fw-bold">
-                            Daftar Sekarang
-                        </a>
-                        </p>
-                    </form>
-                </div>
-            </div>
+<div class="login-wrapper">
+    <div class="login-card">
+        {{-- Header --}}
+        <div class="login-header">
+            <h3>Welcome Back</h3>
+            <p>Silakan login ke akun kamu</p>
         </div>
+
+        {{-- Form --}}
+        <form method="POST" action="{{ route('login') }}">
+            @csrf
+
+            {{-- Email --}}
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" value="{{ old('email') }}"
+                    class="form-control @error('email') is-invalid @enderror" placeholder="nama@email.com" required
+                    autofocus>
+                @error('email')
+                <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+
+            {{-- Password --}}
+            <div class="form-group mt-3">
+                <label>Password</label>
+                <input type="password" name="password" class="form-control @error('password') is-invalid @enderror"
+                    placeholder="••••••••" required>
+                @error('password')
+                <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+
+            {{-- Remember --}}
+            <div class="remember-row">
+                <label>
+                    <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
+                    Ingat saya
+                </label>
+
+                @if (Route::has('password.request'))
+                <a href="{{ route('password.request') }}">Lupa password?</a>
+                @endif
+            </div>
+
+            {{-- Button --}}
+            <button class="btn-login">Login</button>
+
+            {{-- Divider --}}
+            <div class="divider"><hr>atau<hr></div>
+
+            {{-- Google --}}
+            <a href="{{ url('auth/google') }}" class="btn-google">
+                <img src="https://www.svgrepo.com/show/475656/google-color.svg">
+                Login dengan Google
+            </a>
+
+            {{-- Register --}}
+            <p class="register-text">
+                Belum punya akun?
+                <a href="{{ route('register') }}">Daftar Sekarang</a>
+            </p>
+        </form>
     </div>
 </div>
 @endsection
+
+<style>
+    /* Background */
+    .login-wrapper {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #8CA9FF, #ffffff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* Card */
+    .login-card {
+        width: 100%;
+        max-width: 420px;
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 35px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+    }
+
+    /* Header */
+    .login-header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+    .login-header h3 {
+        font-weight: 700;
+        color: #1f2937;
+    }
+    .login-header p {
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    /* Form */
+    .form-control {
+        border-radius: 12px;
+        padding: 12px 14px;
+        border: 1px solid #e5e7eb;
+    }
+    .form-control:focus {
+        border-color: #8CA9FF;
+        box-shadow: 0 0 0 3px rgba(140,169,255,.25);
+    }
+
+    /* Remember */
+    .remember-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        margin: 15px 0;
+    }
+    .remember-row a {
+        color: #8CA9FF;
+        text-decoration: none;
+    }
+
+    /* Login Button */
+    .btn-login {
+        width: 100%;
+        border: none;
+        padding: 12px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #8CA9FF, #6f8cff);
+        color: #fff;
+        font-weight: 600;
+        transition: .3s;
+    }
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(140,169,255,.4);
+    }
+
+    /* Divider */
+    .divider {
+        text-align: center;
+        margin: 20px 0;
+        font-size: 13px;
+        color: #9ca3af;
+    }
+
+    /* Google Button */
+    .btn-google {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border: 1px solid #e5e7eb;
+        padding: 11px;
+        border-radius: 14px;
+        text-decoration: none;
+        color: #374151;
+        font-weight: 500;
+        transition: .3s;
+    }
+    .btn-google img {
+        width: 18px;
+    }
+    .btn-google:hover {
+        background: #f5f7ff;
+        border-color: #8CA9FF;
+    }
+
+    /* Register */
+    .register-text {
+        margin-top: 20px;
+        text-align: center;
+        font-size: 14px;
+    }
+    .register-text a {
+        color: #8CA9FF;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    </style>
+    

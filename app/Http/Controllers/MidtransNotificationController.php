@@ -138,36 +138,41 @@ class MidtransNotificationController extends Controller
     /**
      * Handle pembayaran sukses.
      */
-    protected function handleSuccess(Order $order, ?Payment $payment): void
-    {
-        Log::info("Payment SUCCESS for Order: {$order->order_number}");
+   protected function handleSuccess(Order $order, ?Payment $payment): void
+{
+    Log::info("Payment SUCCESS for Order: {$order->order_number}");
 
-        $order->update([
-            'status' => 'processing',
+    $order->update([
+        'status'         => 'processing',
+        'payment_status' => 'paid', // 🔥 INI YANG KURANG
+    ]);
+
+    if ($payment) {
+        $payment->update([
+            'status'  => 'success',
+            'paid_at' => now(),
         ]);
-
-        if ($payment) {
-            $payment->update([
-                'status'  => 'success',
-                'paid_at' => now(),
-            ]);
-        }
-
-        // Fire event untuk send email
-        event(new OrderPaidEvent($order));
     }
+
+    event(new OrderPaidEvent($order));
+}
+
 
     /**
      * Handle pembayaran pending.
      */
-    protected function handlePending(Order $order, ?Payment $payment, string $message = ''): void
-    {
-        Log::info("Payment PENDING for Order: {$order->order_number}", ['message' => $message]);
+   protected function handlePending(Order $order, ?Payment $payment, string $message = ''): void
+{
+    $order->update([
+        'status'         => 'pending',
+        'payment_status' => 'unpaid',   
+    ]);
 
-        if ($payment) {
-            $payment->update(['status' => 'pending']);
-        }
+    if ($payment) {
+        $payment->update(['status' => 'pending']);
     }
+}
+
 
     /**
      * Handle pembayaran gagal/expired/cancelled.

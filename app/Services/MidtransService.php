@@ -146,6 +146,20 @@ class MidtransService
             ]);
             throw new Exception('Gagal membuat transaksi pembayaran: ' . $e->getMessage());
         }
+
+        $snapToken = Snap::getSnapToken($params);
+
+        $payment = $order->payment ?? $order->payment()->create([
+            'gross_amount' => $order->total_amount,
+        ]);
+
+        $payment->update([
+            'midtrans_order_id' => $midtransOrderId,
+            'snap_token'        => $snapToken,
+            'status'            => 'pending',
+        ]);
+
+        return $snapToken;
     }
 
     public function checkStatus(string $orderId)

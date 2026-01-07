@@ -1,116 +1,166 @@
 @extends('layouts.app')
 
-
-
 @section('title', 'Beranda')
 
 @section('content')
-    <section class="bg-primary text-white py-5">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-lg-6">
-                    <h1 class="display-4 fw-bold mb-3">
-                        Belanja Online Mudah & Terpercaya
-                    </h1>
-                    <p class="lead mb-4">
-                        Temukan berbagai produk berkualitas dengan harga terbaik.
-                        Gratis ongkir untuk pembelian pertama!
-                    </p>
-                    <a href="{{ route('catalog.index') }}" class="btn btn-light btn-lg">
-                        <i class="bi bi-bag me-2"></i>Mulai Belanja
+
+{{-- HERO SECTION --}}
+<section class="position-relative overflow-hidden bg-dark text-white py-5">
+    <div class="container position-relative">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 col-12">
+                <span class="badge bg-warning text-dark px-3 py-2 mb-3">
+                    Toko Jam Terpercaya
+                </span>
+
+                <h1 class="fw-bold display-4 mt-3">
+                    Jam Premium<br>
+                    <span class="text-warning">Untuk Setiap Momen</span>
+                </h1>
+
+                <p class="text-light opacity-75 fs-5 mt-3">
+                    Koleksi jam original dengan kualitas terbaik dan desain elegan.
+                </p>
+
+                <div class="d-flex gap-3 mt-4">
+                    <a href="{{ route('catalog.index') }}" class="btn btn-warning btn-lg px-4">
+                        <i class="bi bi-cart3 me-2"></i>Belanja Sekarang
+                    </a>
+                    <a href="{{ route('catalog.index') }}" class="btn btn-outline-light btn-lg px-4">
+                        Lihat Koleksi
                     </a>
                 </div>
-                <div class="col-lg-6 d-none d-lg-block text-center">
-                    <img src="{{ asset('images/hero-shopping.svg') }}"
-                         alt="Shopping" class="img-fluid" style="max-height: 400px;">
+            </div>
+
+            <div class="col-lg-6 col-12 text-center">
+                <div class="position-relative">
+                    <img src="{{ asset('assets/images/logos/jamkuning.jpg') }}"
+                         class="img-fluid rounded-5 shadow-lg"
+                         style="max-height: 450px;"
+                         alt="Jam Premium">
                 </div>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <section class="py-5">
-        <div class="container">
-            <h2 class="text-center mb-4">Kategori Populer</h2>
-            <div class="row g-4">
-                @foreach($categories as $category)
-                    <div class="col-6 col-md-4 col-lg-2">
-                        <a href="{{ route('catalog.index', ['category' => $category->slug]) }}"
-                           class="text-decoration-none">
-                            <div class="card border-0 shadow-sm text-center h-100">
-                                <div class="card-body">
-                                    <img src="{{ $category->image_url }}"
-                                         alt="{{ $category->name }}"
-                                         class="rounded-circle mb-3"
-                                         width="80" height="80"
-                                         style="object-fit: cover;">
-                                    <h6 class="card-title mb-0">{{ $category->name }}</h6>
-                                    <small class="text-muted">{{ $category->products_count }} produk</small>
-                                </div>
+{{-- CATEGORY SECTION --}}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Kategori Jam</h2>
+            <p class="text-muted fs-6">
+                Temukan jam sesuai kebutuhan dan gaya Anda
+            </p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            @foreach($categories as $category)
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a href="{{ route('catalog.index', ['category' => $category->slug]) }}"
+                       class="text-decoration-none text-dark">
+                        <div class="card border-0 h-100 shadow-sm text-center p-4 category-card">
+                            <div class="mb-3">
+                                <img src="{{ $category->image_url }}"
+                                     class="rounded-circle"
+                                     width="88"
+                                     height="88"
+                                     style="object-fit: cover;">
                             </div>
-                        </a>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    <section class="py-5 bg-light">
-        <div class="container">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="mb-0">Produk Unggulan</h2>
-                <a href="{{ route('catalog.index') }}" class="btn btn-outline-primary">
-                    Lihat Semua <i class="bi bi-arrow-right"></i>
-                </a>
-            </div>
-            <div class="row g-4">
-                @foreach($featuredProducts as $product)
-                    <div class="col-6 col-md-4 col-lg-3">
-                        @include('partials.product-card', ['product' => $product])
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    <section class="py-5">
-        <div class="container">
-            <div class="row g-4">
-                <div class="col-md-6">
-                    <div class="card bg-warning text-dark border-0" style="min-height: 200px;">
-                        <div class="card-body d-flex flex-column justify-content-center">
-                            <h3>Flash Sale!</h3>
-                            <p>Diskon hingga 50% untuk produk pilihan</p>
-                            <a href="#" class="btn btn-dark" style="width: fit-content;">
-                                Lihat Promo
-                            </a>
+                            <h6 class="fw-semibold mb-1">{{ $category->name }}</h6>
+                            <small class="text-muted">
+                                {{ $category->products_count }} Produk
+                            </small>
                         </div>
-                    </div>
+                    </a>
                 </div>
-                <div class="col-md-6">
-                    <div class="card bg-info text-white border-0" style="min-height: 200px;">
-                        <div class="card-body d-flex flex-column justify-content-center">
-                            <h3>Member Baru?</h3>
-                            <p>Dapatkan voucher Rp 50.000 untuk pembelian pertama</p>
-                            <a href="{{ route('register') }}" class="btn btn-light" style="width: fit-content;">
-                                Daftar Sekarang
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            @endforeach
         </div>
-    </section>
+    </div>
+</section>
 
-    <section class="py-5">
-        <div class="container">
-            <h2 class="text-center mb-4">Produk Terbaru</h2>
-            <div class="row g-4">
-                @foreach($latestProducts as $product)
-                    <div class="col-6 col-md-4 col-lg-3">
-                        @include('partials.product-card', ['product' => $product])
-                    </div>
-                @endforeach
+{{-- FEATURED PRODUCT --}}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Produk Unggulan</h2>
+                <small class="text-muted">
+                    Pilihan terbaik dari koleksi kami
+                </small>
+            </div>
+            <a href="{{ route('catalog.index') }}" class="btn btn-outline-dark rounded-pill px-4">
+                Lihat Semua <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            @foreach($featuredProducts as $product)
+                <div class="col-6 col-md-4 col-lg-3">
+                    @include('partials.product-card', ['product' => $product])
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+{{-- PROMO SECTION --}}
+<section class="py-5 bg-dark text-white">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-6 col-12">
+                <div class="h-100 p-5 rounded-4 shadow-lg"
+                     style="background: linear-gradient(135deg, #ff9800, #ff5722);">
+                    <span class="badge bg-light text-dark mb-3">
+                        Promo Terbatas
+                    </span>
+                    <h3 class="fw-bold">Flash Sale</h3>
+                    <p class="opacity-75">
+                        Diskon hingga <strong>50%</strong> untuk produk pilihan
+                    </p>
+                    <a href="#" class="btn btn-light fw-semibold mt-2">
+                        Lihat Promo
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-12">
+                <div class="h-100 p-5 rounded-4 shadow-lg"
+                     style="background: linear-gradient(135deg, #3f51b5, #1a237e);">
+                    <span class="badge bg-light text-dark mb-3">
+                        Member Baru
+                    </span>
+                    <h3 class="fw-bold">Voucher Rp 50.000</h3>
+                    <p class="opacity-75">
+                        Khusus untuk pembelian pertama Anda
+                    </p>
+                    <a href="{{ route('register') }}" class="btn btn-light fw-semibold mt-2">
+                        Daftar Sekarang
+                    </a>
+                </div>
             </div>
         </div>
-    </section>
+    </div>
+</section>
+
+{{-- LATEST PRODUCT --}}
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Produk Terbaru</h2>
+            <p class="text-muted">
+                Koleksi jam terbaru yang baru saja hadir
+            </p>
+        </div>
+
+        <div class="row g-4">
+            @foreach($latestProducts as $product)
+                <div class="col-6 col-md-4 col-lg-3">
+                    @include('partials.product-card', ['product' => $product])
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
 @endsection

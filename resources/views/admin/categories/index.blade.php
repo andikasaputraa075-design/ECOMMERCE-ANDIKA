@@ -4,72 +4,98 @@
 
 @push('styles')
 <style>
-    /* ===== FIX ICON & MODAL THEME ===== */
     .bi {
         font-family: bootstrap-icons !important;
         font-style: normal;
     }
 
-    .modal-content {
-        background-color: #fff !important;
+    /* CARD */
+    .card-header-title {
+        font-size: 1.1rem;
+        font-weight: 700;
     }
 
-    .modal-backdrop.show {
-        opacity: .5;
+    /* TABLE */
+    table thead th {
+        font-size: .75rem;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        color: #6c757d;
     }
 
-    /* ===== SMOOTH MODAL ANIMATION ===== */
+    .category-thumb {
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+    }
+
+    /* STATUS BADGE */
+    .badge-soft-success {
+        background: rgba(25,135,84,.1);
+        color: #198754;
+    }
+
+    .badge-soft-secondary {
+        background: rgba(108,117,125,.1);
+        color: #6c757d;
+    }
+
+    .badge-soft-info {
+        background: rgba(13,110,253,.1);
+        color: #0d6efd;
+    }
+
+    /* MODAL ANIMATION */
     .modal.fade .modal-dialog {
-        transform: scale(.95);
-        transition: transform .2s ease-out;
+        transform: translateY(30px);
+        transition: .25s ease;
     }
 
     .modal.show .modal-dialog {
-        transform: scale(1);
+        transform: translateY(0);
     }
 </style>
 @endpush
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-lg-12">
+<div class="row">
+    <div class="col-12">
 
         {{-- FLASH MESSAGE --}}
         @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show">
+        <div class="alert alert-success alert-dismissible fade show shadow-sm">
             <i class="bi bi-check-circle me-1"></i> {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button class="btn-close" data-bs-dismiss="alert"></button>
         </div>
         @endif
 
         @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show">
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm">
             <i class="bi bi-exclamation-triangle me-1"></i> {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button class="btn-close" data-bs-dismiss="alert"></button>
         </div>
         @endif
 
-        <div class="card shadow-sm border-0 mb-4">
+        <div class="card border-0 shadow-sm mb-4">
 
-            {{-- CARD HEADER --}}
-            <div
-                class="card-header bg-primary bg-gradient text-white d-flex justify-content-between align-items-center">
+            {{-- HEADER --}}
+            <div class="card-header bg-white border-0 px-4 py-4 d-flex justify-content-between align-items-center">
                 <div>
-                    <h5 class="mb-0 fw-bold">
-                        <i class="bi bi-tags me-2"></i> Manajemen Kategori
-                    </h5>
-                    <small class="opacity-75">Kelola kategori produk</small>
+                    <div class="card-header-title">Manajemen Kategori</div>
+                    <small class="text-muted">Kelola data kategori produk</small>
                 </div>
 
-                <button class="btn btn-light btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#createModal">
-                    <i class="bi bi-plus-circle me-1"></i> Tambah
+                <button class="btn btn-primary rounded-pill px-4"
+                        data-bs-toggle="modal"
+                        data-bs-target="#createModal">
+                    <i class="bi bi-plus-lg me-1"></i> Tambah Kategori
                 </button>
             </div>
 
             {{-- TABLE --}}
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table align-middle mb-0">
                         <thead class="table-light">
                             <tr>
                                 <th class="ps-4">Kategori</th>
@@ -82,54 +108,55 @@
                             @forelse($categories as $category)
                             <tr>
                                 <td class="ps-4">
-                                    <div class="d-flex align-items-center">
+                                    <div class="d-flex align-items-center gap-3">
                                         @if($category->image)
-                                        <img src="{{ Storage::url($category->image) }}" class="rounded me-3 border"
-                                            width="44" height="44">
+                                            <img src="{{ Storage::url($category->image) }}"
+                                                 class="rounded-circle category-thumb border">
                                         @else
-                                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3"
-                                            style="width:44px;height:44px">
-                                            <i class="bi bi-image text-muted"></i>
-                                        </div>
+                                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center"
+                                                 style="width:48px;height:48px">
+                                                <i class="bi bi-image text-muted"></i>
+                                            </div>
                                         @endif
                                         <div>
-                                            <div class="fw-bold">{{ $category->name }}</div>
+                                            <div class="fw-semibold">{{ $category->name }}</div>
                                             <small class="text-muted">{{ $category->slug }}</small>
                                         </div>
                                     </div>
                                 </td>
 
                                 <td class="text-center">
-                                    <span class="badge bg-info-subtle text-info fw-semibold px-3 py-2">
-                                        <i class="bi bi-box-seam me-1"></i>
-                                        {{ $category->products_count }}
+                                    <span class="badge badge-soft-info px-3 py-2">
+                                        {{ $category->products_count }} Produk
                                     </span>
                                 </td>
 
                                 <td class="text-center">
                                     @if($category->is_active)
-                                    <span class="badge bg-success-subtle text-success px-3 py-2">
-                                        <i class="bi bi-check-circle me-1"></i> Aktif
-                                    </span>
+                                        <span class="badge badge-soft-success px-3 py-2">
+                                            Aktif
+                                        </span>
                                     @else
-                                    <span class="badge bg-secondary-subtle text-secondary px-3 py-2">
-                                        <i class="bi bi-x-circle me-1"></i> Nonaktif
-                                    </span>
+                                        <span class="badge badge-soft-secondary px-3 py-2">
+                                            Nonaktif
+                                        </span>
                                     @endif
                                 </td>
 
                                 <td class="text-end pe-4">
                                     <div class="btn-group">
-                                        <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal"
-                                            data-bs-target="#editModal{{ $category->id }}" title="Edit">
+                                        <button class="btn btn-sm btn-outline-warning"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#editModal{{ $category->id }}">
                                             <i class="bi bi-pencil"></i>
                                         </button>
 
-                                        <form action="{{ route('admin.categories.destroy', $category) }}" method="POST"
-                                            onsubmit="return confirm('Yakin hapus kategori ini?')">
+                                        <form action="{{ route('admin.categories.destroy', $category) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('Yakin hapus kategori ini?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus">
+                                            <button class="btn btn-sm btn-outline-danger">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
@@ -149,7 +176,8 @@
                 </div>
             </div>
 
-            <div class="card-footer bg-white">
+            {{-- FOOTER --}}
+            <div class="card-footer bg-white border-0 px-4 py-3">
                 {{ $categories->links() }}
             </div>
         </div>
@@ -160,22 +188,23 @@
 @foreach($categories as $category)
 <div class="modal fade" id="editModal{{ $category->id }}" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
-        <form class="modal-content border-0 shadow-lg rounded-4"
-            action="{{ route('admin.categories.update', $category) }}" method="POST" enctype="multipart/form-data">
+        <form class="modal-content border-0 shadow rounded-4"
+              action="{{ route('admin.categories.update', $category) }}"
+              method="POST"
+              enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
-            <div class="modal-header bg-primary bg-gradient text-white">
-                <h5 class="modal-title fw-bold">
-                    <i class="bi bi-pencil-square me-1"></i> Edit Kategori
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            <div class="modal-header border-0">
+                <h5 class="fw-bold mb-0">Edit Kategori</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
             </div>
 
             <div class="modal-body">
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Nama Kategori</label>
-                    <input type="text" name="name" class="form-control" value="{{ $category->name }}" required>
+                    <input type="text" name="name" class="form-control"
+                           value="{{ $category->name }}" required>
                 </div>
 
                 <div class="mb-3">
@@ -184,15 +213,18 @@
                 </div>
 
                 <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" name="is_active" value="1" {{ $category->is_active ?
-                    'checked' : '' }}>
+                    <input class="form-check-input"
+                           type="checkbox"
+                           name="is_active"
+                           value="1"
+                           {{ $category->is_active ? 'checked' : '' }}>
                     <label class="form-check-label">Aktif</label>
                 </div>
             </div>
 
-            <div class="modal-footer bg-light">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-primary">
+            <div class="modal-footer bg-light border-0">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <button class="btn btn-primary">
                     <i class="bi bi-save me-1"></i> Simpan
                 </button>
             </div>
@@ -204,21 +236,21 @@
 {{-- ================= CREATE MODAL ================= --}}
 <div class="modal fade" id="createModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
-        <form class="modal-content border-0 shadow-lg rounded-4" action="{{ route('admin.categories.store') }}"
-            method="POST" enctype="multipart/form-data">
+        <form class="modal-content border-0 shadow rounded-4"
+              action="{{ route('admin.categories.store') }}"
+              method="POST"
+              enctype="multipart/form-data">
             @csrf
 
-            <div class="modal-header bg-primary bg-gradient text-white">
-                <h5 class="modal-title fw-bold">
-                    <i class="bi bi-plus-circle me-1"></i> Tambah Kategori
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            <div class="modal-header border-0">
+                <h5 class="fw-bold mb-0">Tambah Kategori</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
             </div>
 
             <div class="modal-body">
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Nama Kategori</label>
-                    <input type="text" name="name" class="form-control" placeholder="Contoh: Elektronik" required>
+                    <input type="text" name="name" class="form-control" required>
                 </div>
 
                 <div class="mb-3">
@@ -232,9 +264,9 @@
                 </div>
             </div>
 
-            <div class="modal-footer bg-light">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-primary">
+            <div class="modal-footer bg-light border-0">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <button class="btn btn-primary">
                     <i class="bi bi-save me-1"></i> Simpan
                 </button>
             </div>

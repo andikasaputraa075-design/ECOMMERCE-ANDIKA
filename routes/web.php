@@ -1,21 +1,23 @@
 <?php
 
-use App\Http\Controllers\Admin\AdminController;
-use App\Http\Controllers\Admin\ProductController;
-use App\Http\Controllers\Auth\GoogleController;
-use App\Http\Controllers\CartController;
-use App\Http\Controllers\CatalogController;
-use App\Http\Controllers\CheckoutController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\WishlistController;
-use App\Http\Controllers\Admin\CategoryController;
-use App\Http\Controllers\PaymentController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
-use App\Http\Controllers\MidtransNotificationController;
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\AdminOrderController;
+use App\Http\Controllers\MidtransNotificationController;
 
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -78,6 +80,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders/{order}/pending', [OrderController::class, 'pending'])
         ->name('orders.pending');
 });
+// Batasi 5 request per menit
+// Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1');
 
 
 Route::post('midtrans/notification', [MidtransNotificationController::class, 'handle'])
