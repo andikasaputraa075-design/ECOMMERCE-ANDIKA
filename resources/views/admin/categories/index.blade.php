@@ -1,276 +1,193 @@
+{{-- resources/views/admin/categories/index.blade.php --}}
 @extends('layouts.admin')
 
 @section('title', 'Manajemen Kategori')
 
-@push('styles')
-<style>
-    .bi {
-        font-family: bootstrap-icons !important;
-        font-style: normal;
-    }
-
-    /* CARD */
-    .card-header-title {
-        font-size: 1.1rem;
-        font-weight: 700;
-    }
-
-    /* TABLE */
-    table thead th {
-        font-size: .75rem;
-        text-transform: uppercase;
-        letter-spacing: .05em;
-        color: #6c757d;
-    }
-
-    .category-thumb {
-        width: 48px;
-        height: 48px;
-        object-fit: cover;
-    }
-
-    /* STATUS BADGE */
-    .badge-soft-success {
-        background: rgba(25,135,84,.1);
-        color: #198754;
-    }
-
-    .badge-soft-secondary {
-        background: rgba(108,117,125,.1);
-        color: #6c757d;
-    }
-
-    .badge-soft-info {
-        background: rgba(13,110,253,.1);
-        color: #0d6efd;
-    }
-
-    /* MODAL ANIMATION */
-    .modal.fade .modal-dialog {
-        transform: translateY(30px);
-        transition: .25s ease;
-    }
-
-    .modal.show .modal-dialog {
-        transform: translateY(0);
-    }
-</style>
-@endpush
-
 @section('content')
-<div class="row">
-    <div class="col-12">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-12">
+                {{-- Flash Message --}}
+                {{-- @if (session('success'))
+                    <div class="alert alert-success alert-dismissible fade show">
+                        {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif --}}
+                @if (session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        {{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif
 
-        {{-- FLASH MESSAGE --}}
-        @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show shadow-sm">
-            <i class="bi bi-check-circle me-1"></i> {{ session('success') }}
-            <button class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-        @endif
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 text-primary fw-bold">Daftar Kategori</h5>
+                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#createModal">
+                            <i class="bi bi-plus-lg"></i> Tambah Baru
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4">Nama Kategori</th>
+                                        <th class="text-center">Produk</th>
+                                        <th class="text-center">Status</th>
+                                        <th class="text-end pe-4">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse($categories as $category)
+                                        <tr>
+                                            <td class="ps-4">
+                                                <div class="d-flex align-items-center">
+                                                    @if ($category->image)
+                                                        <img src="{{ Storage::url($category->image) }}" class="rounded me-2"
+                                                            width="40" height="40">
+                                                    @else
+                                                        <div class="bg-light rounded d-flex align-items-center justify-content-center me-2"
+                                                            style="width: 40px; height: 40px;">
+                                                            <i class="bi bi-image text-muted"></i>
+                                                        </div>
+                                                    @endif
+                                                    <div>
+                                                        <div class="fw-bold">{{ $category->name }}</div>
+                                                        <small class="text-muted">{{ $category->slug }}</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                <span
+                                                    class="badge bg-info-subtle text-dark rounded-3">{{ $category->products_count }}</span>
+                                            </td>
+                                            <td class="text-center">
+                                                @if ($category->is_active)
+                                                    <span
+                                                        class="badge bg-success-subtle text-success rounded-3">Aktif</span>
+                                                @else
+                                                    <span
+                                                        class="badge bg-secondary-subtle text-secondary rounded-3">Non-Aktif</span>
+                                                @endif
+                                            </td>
+                                            <td class="text-end pe-4">
+                                                <button class="btn btn-sm btn-outline-warning me-1 rounded-2"
+                                                    data-bs-toggle="modal" data-bs-target="#editModal{{ $category->id }}">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <form action="{{ route('admin.categories.destroy', $category) }}"
+                                                    method="POST" class="d-inline"
+                                                    onsubmit="return confirm('Yakin hapus kategori ini?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-2">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
 
-        @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show shadow-sm">
-            <i class="bi bi-exclamation-triangle me-1"></i> {{ session('error') }}
-            <button class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-        @endif
+                                        {{-- EDIT MODAL per Loop Item --}}
 
-        <div class="card border-0 shadow-sm mb-4">
-
-            {{-- HEADER --}}
-            <div class="card-header bg-white border-0 px-4 py-4 d-flex justify-content-between align-items-center">
-                <div>
-                    <div class="card-header-title">Manajemen Kategori</div>
-                    <small class="text-muted">Kelola data kategori produk</small>
-                </div>
-
-                <button class="btn btn-primary rounded-pill px-4"
-                        data-bs-toggle="modal"
-                        data-bs-target="#createModal">
-                    <i class="bi bi-plus-lg me-1"></i> Tambah Kategori
-                </button>
-            </div>
-
-            {{-- TABLE --}}
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th class="ps-4">Kategori</th>
-                                <th class="text-center">Produk</th>
-                                <th class="text-center">Status</th>
-                                <th class="text-end pe-4">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($categories as $category)
-                            <tr>
-                                <td class="ps-4">
-                                    <div class="d-flex align-items-center gap-3">
-                                        @if($category->image)
-                                            <img src="{{ Storage::url($category->image) }}"
-                                                 class="rounded-circle category-thumb border">
-                                        @else
-                                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center"
-                                                 style="width:48px;height:48px">
-                                                <i class="bi bi-image text-muted"></i>
-                                            </div>
-                                        @endif
-                                        <div>
-                                            <div class="fw-semibold">{{ $category->name }}</div>
-                                            <small class="text-muted">{{ $category->slug }}</small>
-                                        </div>
-                                    </div>
-                                </td>
-
-                                <td class="text-center">
-                                    <span class="badge badge-soft-info px-3 py-2">
-                                        {{ $category->products_count }} Produk
-                                    </span>
-                                </td>
-
-                                <td class="text-center">
-                                    @if($category->is_active)
-                                        <span class="badge badge-soft-success px-3 py-2">
-                                            Aktif
-                                        </span>
-                                    @else
-                                        <span class="badge badge-soft-secondary px-3 py-2">
-                                            Nonaktif
-                                        </span>
-                                    @endif
-                                </td>
-
-                                <td class="text-end pe-4">
-                                    <div class="btn-group">
-                                        <button class="btn btn-sm btn-outline-warning"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#editModal{{ $category->id }}">
-                                            <i class="bi bi-pencil"></i>
-                                        </button>
-
-                                        <form action="{{ route('admin.categories.destroy', $category) }}"
-                                              method="POST"
-                                              onsubmit="return confirm('Yakin hapus kategori ini?')">
+                                    @empty
+                                        <tr>
+                                            <td colspan="4" class="text-center py-4 text-muted">Belum ada kategori.</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                            @foreach ($categories as $category)
+                                <div class="modal fade" id="editModal{{ $category->id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <form class="modal-content"
+                                            action="{{ route('admin.categories.update', $category) }}" method="POST"
+                                            enctype="multipart/form-data">
                                             @csrf
-                                            @method('DELETE')
-                                            <button class="btn btn-sm btn-outline-danger">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
+                                            @method('PUT')
+
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Edit Kategori {{ $category->name }}</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Nama</label>
+                                                    <input type="text" name="name" class="form-control"
+                                                        value="{{ $category->name }}" required>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label">Gambar</label>
+                                                    <input type="file" name="image" class="form-control">
+                                                </div>
+
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" name="is_active"
+                                                        value="1" {{ $category->is_active ? 'checked' : '' }}>
+                                                    <label class="form-check-label">Aktif</label>
+                                                </div>
+                                            </div>
+
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary"
+                                                    data-bs-dismiss="modal">Batal</button>
+                                                <button type="submit" class="btn btn-primary">Simpan</button>
+                                            </div>
                                         </form>
                                     </div>
-                                </td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="4" class="text-center py-5 text-muted">
-                                    <i class="bi bi-folder-x fs-3 d-block mb-2"></i>
-                                    Belum ada kategori
-                                </td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+                                </div>
+                            @endforeach
 
-            {{-- FOOTER --}}
-            <div class="card-footer bg-white border-0 px-4 py-3">
-                {{ $categories->links() }}
+
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white">
+                        {{ $categories->links() }}
+                    </div>
+                </div>
             </div>
         </div>
+
+        {{-- CREATE MODAL --}}
+        <div class="modal fade" id="createModal" tabindex="-1">
+            <div class="modal-dialog">
+                <form class="modal-content" action="{{ route('admin.categories.store') }}" method="POST"
+                    enctype="multipart/form-data">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title">Tambah Kategori Baru</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Nama Kategori <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" required
+                                placeholder="Misal: Elektronik">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Gambar Cover</label>
+                            <input type="file" name="image" class="form-control">
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="is_active" value="1" checked>
+                            <label class="form-check-label">Langsung Aktifkan</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan Kategori</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
+
     </div>
-</div>
 
-{{-- ================= EDIT MODAL ================= --}}
-@foreach($categories as $category)
-<div class="modal fade" id="editModal{{ $category->id }}" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <form class="modal-content border-0 shadow rounded-4"
-              action="{{ route('admin.categories.update', $category) }}"
-              method="POST"
-              enctype="multipart/form-data">
-            @csrf
-            @method('PUT')
 
-            <div class="modal-header border-0">
-                <h5 class="fw-bold mb-0">Edit Kategori</h5>
-                <button class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
 
-            <div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Nama Kategori</label>
-                    <input type="text" name="name" class="form-control"
-                           value="{{ $category->name }}" required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Gambar</label>
-                    <input type="file" name="image" class="form-control">
-                </div>
-
-                <div class="form-check form-switch">
-                    <input class="form-check-input"
-                           type="checkbox"
-                           name="is_active"
-                           value="1"
-                           {{ $category->is_active ? 'checked' : '' }}>
-                    <label class="form-check-label">Aktif</label>
-                </div>
-            </div>
-
-            <div class="modal-footer bg-light border-0">
-                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                <button class="btn btn-primary">
-                    <i class="bi bi-save me-1"></i> Simpan
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
-@endforeach
-
-{{-- ================= CREATE MODAL ================= --}}
-<div class="modal fade" id="createModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <form class="modal-content border-0 shadow rounded-4"
-              action="{{ route('admin.categories.store') }}"
-              method="POST"
-              enctype="multipart/form-data">
-            @csrf
-
-            <div class="modal-header border-0">
-                <h5 class="fw-bold mb-0">Tambah Kategori</h5>
-                <button class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-
-            <div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Nama Kategori</label>
-                    <input type="text" name="name" class="form-control" required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Gambar</label>
-                    <input type="file" name="image" class="form-control">
-                </div>
-
-                <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" name="is_active" value="1" checked>
-                    <label class="form-check-label">Langsung Aktif</label>
-                </div>
-            </div>
-
-            <div class="modal-footer bg-light border-0">
-                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                <button class="btn btn-primary">
-                    <i class="bi bi-save me-1"></i> Simpan
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
 @endsection

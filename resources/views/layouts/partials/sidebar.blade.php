@@ -3,7 +3,8 @@
       <div>
         <div class="brand-logo d-flex align-items-center justify-content-between">
           <a href="{{ route('home') }}" class="text-nowrap logo-img">
-            <img src="../assets/images/logos/dark-logo.svg" width="180" alt="" />
+            {{-- <img src="{{ asset('assets/images/logos/dark-logo.svg') }}" width="180" alt="" /> --}}
+            <h2 class="me-3"><span style="color: rgb(25, 140, 111);">Al-islami</span> Store</h2>
           </a>
           <div class="close-btn d-xl-none d-block sidebartoggler cursor-pointer" id="sidebarCollapse">
             <i class="ti ti-x fs-8"></i>
