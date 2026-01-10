@@ -1,4 +1,4 @@
-<div class="card product-card h-100 border-0 shadow-sm">
+<div class="card product-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
     <div class="position-relative">
         <a href="{{ route('catalog.show', $product->slug) }}">
             <img src="{{ $product->image_url }}"
@@ -8,7 +8,7 @@
         </a>
 
         @if($product->has_discount)
-            <span class="badge-discount">
+            <span class="position-absolute top-0 start-0 m-2 px-2 py-1 rounded-pill bg-success text-white fw-bold" style="font-size:0.75rem;">
                 -{{ $product->discount_percentage }}%
             </span>
         @endif
@@ -16,8 +16,9 @@
         @auth
             <button type="button"
                     onclick="toggleWishlist({{ $product->id }})"
-                    class="btn btn-light btn-sm position-absolute top-0 end-0 m-2 rounded-circle wishlist-btn-{{ $product->id }}">
-                <i class="bi {{ auth()->user()->hasInWishlist($product) ? 'bi-heart-fill text-danger' : 'bi-heart' }}"></i>
+                    class="btn btn-light btn-sm position-absolute top-0 end-0 m-2 rounded-circle shadow-sm wishlist-btn-{{ $product->id }}"
+                    style="width:32px; height:32px; display:flex; align-items:center; justify-content:center;">
+                <i class="bi {{ auth()->user()->hasInWishlist($product) ? 'bi-heart-fill text-danger' : 'bi-heart text-muted' }}"></i>
             </button>
         @endauth
     </div>
@@ -32,36 +33,37 @@
             </a>
         </h6>
 
-        <div class="mt-auto">
+        <div class="mt-auto d-flex align-items-baseline gap-2">
             @if($product->has_discount)
                 <small class="text-muted text-decoration-line-through">
                     {{ $product->formatted_original_price }}
                 </small>
             @endif
-            <div class="fw-bold text-primary">
+            <div class="fw-bold text-success fs-6">
                 {{ $product->formatted_price }}
             </div>
         </div>
 
         @if($product->stock <= 5 && $product->stock > 0)
-            <small class="text-warning mt-2">
-                <i class="bi bi-exclamation-triangle"></i>
+            <small class="text-warning mt-2 d-block">
+                <i class="bi bi-exclamation-triangle-fill"></i>
                 Stok tinggal {{ $product->stock }}
             </small>
         @elseif($product->stock == 0)
-            <small class="text-danger mt-2">
-                <i class="bi bi-x-circle"></i> Stok Habis
+            <small class="text-danger mt-2 d-block">
+                <i class="bi bi-x-circle-fill"></i> Stok Habis
             </small>
         @endif
     </div>
-{{-- {{ route('cart.add') }} --}}
-    <div class="card-footer bg-white border-0 pt-0">
-        <form action="" method="POST">
+
+    <div class="card-footer bg-white border-0 pt-2">
+        <form action="{{ route('cart.add') }}" method="POST">
             @csrf
             <input type="hidden" name="product_id" value="{{ $product->id }}">
             <input type="hidden" name="quantity" value="1">
             <button type="submit"
-                    class="btn btn-primary btn-sm w-100"
+                    class="btn w-100 text-white fw-bold"
+                    style="background: linear-gradient(135deg, #16a34a, #0f766e);"
                     @if($product->stock == 0) disabled @endif>
                 <i class="bi bi-cart-plus me-1"></i>
                 @if($product->stock == 0)

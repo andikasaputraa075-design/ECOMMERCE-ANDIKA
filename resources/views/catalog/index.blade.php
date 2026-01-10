@@ -38,6 +38,7 @@
                                         <span class="badge bg-secondary">{{ $category->products_count }}</span>
                                     </label>
                                 </div>
+
                             @endforeach
                         </div>
 
@@ -129,8 +130,10 @@
                             Nama: A-Z
                         </option>
                     </select>
+
                 </div>
             </div>
+
 
             {{-- Product Grid --}}
             @if($products->count())
@@ -140,6 +143,9 @@
                             @include('partials.product-card', ['product' => $product])
                         </div>
                     @endforeach
+                     <a href="{{ route('home') }}" class="btn btn-outline-success btn-lg rounded-3">
+                <i class="bi bi-house-door me-2"></i>Kembali ke Beranda
+            </a>
                 </div>
 
                 {{-- Pagination --}}
@@ -155,8 +161,10 @@
                         Lihat Semua Produk
                     </a>
                 </div>
+
             @endif
         </div>
     </div>
-</div>
+
+
 @endsection

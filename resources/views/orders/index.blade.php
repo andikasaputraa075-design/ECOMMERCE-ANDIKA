@@ -47,20 +47,20 @@
                                 <small class="text-muted">{{ $order->user->email }}</small>
                             </td>
                             <td>{{ $order->created_at->format('d M Y H:i') }}</td>
-                            <td class="fw-bold">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
+                            <td class="fw-bold text-success">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
                             <td>
                                 @if($order->status == 'pending')
-                                    <span class="badge bg-warning text-dark">Pending</span>
+                                    <span class="badge" style="background-color: #fff3cd; color: #856404;">Pending</span>
                                 @elseif($order->status == 'processing')
-                                    <span class="badge bg-info text-dark">Diproses</span>
+                                    <span class="badge" style="background-color: #cce5ff; color: #004085;">Diproses</span>
                                 @elseif($order->status == 'completed')
-                                    <span class="badge bg-success">Selesai</span>
+                                    <span class="badge" style="background-color: #d4edda; color: #155724;">Selesai</span>
                                 @elseif($order->status == 'cancelled')
-                                    <span class="badge bg-danger">Batal</span>
+                                    <span class="badge" style="background-color: #f8d7da; color: #721c24;">Batal</span>
                                 @endif
                             </td>
                             <td class="text-end pe-4">
-                                <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-sm btn-outline-primary">
+                                <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-sm" style="background-color: #43a047; color: white; border: none;">
                                     Detail
                                 </a>
                             </td>

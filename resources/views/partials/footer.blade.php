@@ -3,10 +3,10 @@
         <div class="row g-4">
             <div class="col-lg-4 col-md-6">
                 <h5 class="text-white mb-3">
-                    <i class="bi bi-bag-heart-fill me-2"></i>Al-Islami Store
+                    <i class="bi bi-bag-heart-fill me-2"></i>Muslim Store
                 </h5>
                 <p class="text-secondary">
-                    Al-Islami Store amanah dengan berbagai produk berkualitas bertema sahabat Rasullullah.
+                    Muslim Store amanah dengan berbagai produk berkualitas bertema sahabat Rasullullah.
                     di sini Belanja mudah, aman, dan nyaman, dan awet. Insya ALLAH
                 </p>
                 <div class="d-flex gap-3 mt-3">
@@ -62,7 +62,7 @@
                     </li>
                     <li class="mb-2">
                         <i class="bi bi-envelope me-2"></i>
-                        info@As-SunnahStore.com
+                        info@MuslimStore.com
                     </li>
                 </ul>
             </div>
@@ -73,7 +73,7 @@
         <div class="row align-items-center">
             <div class="col-md-6 text-center text-md-start">
                 <p class="text-secondary mb-0 small">
-                    &copy; {{ date('Y') }} Al-Islami Store. All rights reserved.
+                    &copy; {{ date('Y') }} Muslim Store. All rights reserved.
                 </p>
             </div>
             <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">

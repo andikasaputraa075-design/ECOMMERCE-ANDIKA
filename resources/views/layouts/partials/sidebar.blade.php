@@ -4,7 +4,7 @@
         <div class="brand-logo d-flex align-items-center justify-content-between">
           <a href="{{ route('home') }}" class="text-nowrap logo-img">
             {{-- <img src="{{ asset('assets/images/logos/dark-logo.svg') }}" width="180" alt="" /> --}}
-            <h2 class="me-3"><span style="color: rgb(25, 140, 111);">Al-islami</span> Store</h2>
+            <h2 class="me-3"><span style="color: rgb(25, 140, 111);">Muslim</span> Store</h2>
           </a>
           <div class="close-btn d-xl-none d-block sidebartoggler cursor-pointer" id="sidebarCollapse">
             <i class="ti ti-x fs-8"></i>
@@ -15,7 +15,7 @@
           <ul id="sidebarnav">
             <li class="nav-small-cap">
               <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
-              <span class="hide-menu">Page Admin</span>
+              <span class="hide-menu">Halaman Admin</span>
             </li>
             <li class="sidebar-item">
               <a class="sidebar-link" href="{{ route('admin.dashboard') }}" aria-expanded="false">
@@ -30,7 +30,7 @@
                 <span>
                   <i class="ti ti-layout-home"></i>
                 </span>
-                <span >Home</span>
+                <span>Home</span>
               </a>
             </li>
             </li>
@@ -43,7 +43,7 @@
                 <span>
                   <i class="ti ti-article"></i>
                 </span>
-                <span class="hide-menu">Category</span>
+                <span class="hide-menu">Kategori</span>
               </a>
             </li>
             <li class="sidebar-item">
@@ -51,7 +51,7 @@
                 <span>
                   <i class="ti ti-article"></i>
                 </span>
-                <span class="hide-menu">Product</span>
+                <span class="hide-menu">Produk</span>
               </a>
             </li>
             <li class="sidebar-item">

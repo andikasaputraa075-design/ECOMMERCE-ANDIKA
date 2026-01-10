@@ -4,13 +4,13 @@
 
 @section('content')
 <div class="container py-5">
-    <div class="card shadow-sm">
+    <div class="card shadow-sm" style="border-radius: 15px;">
 
         {{-- Header Order --}}
         <div class="card-header bg-white">
             <div class="d-flex justify-content-between align-items-start">
                 <div>
-                    <h4 class="fw-bold mb-1">
+                    <h4 class="fw-bold mb-1" style="color: #2e7d32;">
                         Order {{ $order->order_number }}
                     </h4>
                     <small class="text-muted">
@@ -20,17 +20,22 @@
 
                 {{-- Status --}}
                 @php
-                    $statusClass = match($order->status) {
+                    $statusColors = [
                         'pending' => 'warning',
-                        'processing' => 'primary',
-                        'shipped' => 'info',
+                        'processing' => 'info',
+                        'shipped' => 'primary',
                         'delivered' => 'success',
                         'cancelled' => 'danger',
-                        default => 'secondary',
-                    };
+                    ];
+                    $statusClass = $statusColors[$order->status] ?? 'secondary';
                 @endphp
 
-                <span class="badge rounded-pill bg-{{ $statusClass }} px-3 py-2">
+                <span class="badge rounded-pill px-3 py-2"
+                      style="background-color:
+                      {{ $order->status === 'pending' ? '#fff3cd' : ($order->status === 'processing' ? '#cce5ff' : ($order->status === 'shipped' ? '#b3e5fc' : ($order->status === 'delivered' ? '#d4edda' : '#f8d7da'))) }};
+                      color:
+                      {{ $order->status === 'pending' ? '#856404' : ($order->status === 'processing' ? '#004085' : ($order->status === 'shipped' ? '#006064' : ($order->status === 'delivered' ? '#155724' : '#721c24'))) }};
+                      font-weight: 600;">
                     {{ ucfirst($order->status) }}
                 </span>
             </div>
@@ -38,7 +43,7 @@
 
         {{-- Detail Produk --}}
         <div class="card-body">
-            <h5 class="fw-semibold mb-3">Produk yang Dipesan</h5>
+            <h5 class="fw-semibold mb-3" style="color: #2e7d32;">Produk yang Dipesan</h5>
 
             <div class="table-responsive">
                 <table class="table table-bordered align-middle">
@@ -75,7 +80,7 @@
                         @endif
                         <tr>
                             <th colspan="3" class="text-end fs-5">TOTAL</th>
-                            <th class="text-end fs-5 text-primary">
+                            <th class="text-end fs-5" style="color: #2e7d32;">
                                 Rp {{ number_format($order->total_amount, 0, ',', '.') }}
                             </th>
                         </tr>
@@ -86,7 +91,7 @@
 
         {{-- Alamat --}}
         <div class="card-footer bg-light">
-            <h5 class="fw-semibold mb-2">Alamat Pengiriman</h5>
+            <h5 class="fw-semibold mb-2" style="color: #2e7d32;">Alamat Pengiriman</h5>
             <p class="mb-1 fw-medium">{{ $order->shipping_name }}</p>
             <p class="mb-1">{{ $order->shipping_phone }}</p>
             <p class="mb-0">{{ $order->shipping_address }}</p>
@@ -94,11 +99,11 @@
 
         {{-- Tombol Bayar --}}
         @if ($order->status === 'pending' && $snapToken)
-        <div class="card-footer text-center bg-primary bg-opacity-10">
+        <div class="card-footer text-center" style="background-color: #e6f4ea;">
             <p class="text-muted mb-3">
-                Selesaikan pembayaran sebelum batas waktu berakhir.
+                Selesaikan pembayaran sebelum batas waktu berakhir. Semoga Allah memudahkan transaksi Anda. 🤲
             </p>
-            <button id="pay-button" class="btn btn-primary btn-lg px-5">
+            <button id="pay-button" class="btn btn-success btn-lg px-5" style="background-color: #43a047; border: none;">
                 💳 Bayar Sekarang
             </button>
         </div>
